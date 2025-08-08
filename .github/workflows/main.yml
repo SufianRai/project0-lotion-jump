@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Project 0 Lotion Jump</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f4d6a0;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background-color: #f4d6a0;
+    }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="400"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Embed base64 placeholders for quick testing (replace with cropped character & bottle images)
+const char1 = new Image();
+const char2 = new Image();
+const bottle = new Image();
+
+char1.src = 'https://via.placeholder.com/50x80/0000FF/FFFFFF?text=C1';
+char2.src = 'https://via.placeholder.com/50x80/FF0000/FFFFFF?text=C2';
+bottle.src = 'https://via.placeholder.com/30x50/FFFF00/000000?text=DO';
+
+let characters = [
+  { x: 100, y: 300, width: 50, height: 80, dy: 0, jumping: false, img: char1 },
+  { x: 160, y: 300, width: 50, height: 80, dy: 0, jumping: false, img: char2 }
+];
+
+let bottles = [];
+let frame = 0;
+let score = 0;
+
+function spawnBottle() {
+  bottles.push({ x: canvas.width, y: 300, width: 30, height: 50 });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#c67d4f';
+  ctx.fillRect(0, 350, canvas.width, 50); // ground
+
+  characters.forEach(c => ctx.drawImage(c.img, c.x, c.y, c.width, c.height));
+  bottles.forEach(b => ctx.drawImage(bottle, b.x, b.y, b.width, b.height));
+
+  ctx.fillStyle = '#000';
+  ctx.font = '20px Arial';
+  ctx.fillText('Score: ' + score, 20, 30);
+}
+
+function update() {
+  characters.forEach(c => {
+    if (c.jumping) {
+      c.dy += 0.8;
+      c.y += c.dy;
+      if (c.y >= 300) {
+        c.y = 300;
+        c.jumping = false;
+        c.dy = 0;
+      }
+    }
+  });
+
+  bottles.forEach(b => b.x -= 5);
+  bottles = bottles.filter(b => b.x + b.width > 0);
+
+  bottles.forEach(b => {
+    characters.forEach(c => {
+      if (c.x < b.x + b.width && c.x + c.width > b.x && c.y < b.y + b.height && c.y + c.height > b.y) {
+        alert('Game Over! Score: ' + score);
+        score = 0;
+        bottles = [];
+      }
+    });
+  });
+
+  frame++;
+  if (frame % 100 === 0) {
+    spawnBottle();
+    score++;
+  }
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    characters.forEach(c => {
+      if (!c.jumping) {
+        c.jumping = true;
+        c.dy = -12;
+      }
+    });
+  }
+});
+
+gameLoop();
+</script>
+</body>
+</html>
